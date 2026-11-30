@@ -135,6 +135,22 @@ public class WorkItemTenantHttpTests
         return await _client.SendAsync(request);
     }
 
+    [DataTestMethod]
+    [DataRow("member", 200)] [DataRow("anonymous", 401)] [DataRow("platform", 403)]
+    public async Task SearchUsesAuthenticatedGarageScope(string identity, int expected)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get,
+            "/WorkItem/SearchAvailableWorkItems?term=%232&garageBusinessId=99");
+        if (identity != "anonymous") request.Headers.Add("X-Test-Identity", identity);
+        using var response = await _client.SendAsync(request);
+        Assert.AreEqual(expected, (int)response.StatusCode);
+        if (expected == 200)
+        {
+            var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.AreEqual(0, json.GetProperty("data").GetArrayLength());
+        }
+    }
+
     private sealed class IdentityHandler : AuthenticationHandler<AuthenticationSchemeOptions>
     {
         public IdentityHandler(IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder) : base(options, logger, encoder) { }

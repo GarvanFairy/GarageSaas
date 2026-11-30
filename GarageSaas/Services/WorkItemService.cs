@@ -161,6 +161,27 @@ namespace GarageSaas.Services
             return ServiceResult<List<WorkItem>>.Ok(ReadableItems(garageBusinessId).OrderByDescending(w => w.Id).ToList());
         }
 
+        public async System.Threading.Tasks.Task<List<WorkItemSearchResult>> SearchAvailableWorkItemsAsync(
+            string term, int garageBusinessId, int? vehicleId, System.Threading.CancellationToken cancellationToken)
+        {
+            term = term?.Trim();
+            if (string.IsNullOrEmpty(term) || term.Length < 2 || term.Length > 200 || garageBusinessId <= 0)
+                return new List<WorkItemSearchResult>();
+            if (!await _context.GarageBusiness.AsNoTracking().AnyAsync(x => x.Id == garageBusinessId, cancellationToken))
+                return new List<WorkItemSearchResult>();
+            var query = ReadableItems(garageBusinessId);
+            if (vehicleId.HasValue) query = query.Where(x => x.VehicleId == vehicleId);
+            var normalized = term.ToLowerInvariant();
+            var numeric = int.TryParse(term.TrimStart('#'), out var id);
+            return await query.Where(x => numeric && x.Id == id ||
+                    x.RepairInstructions != null && x.RepairInstructions.ToLower().Contains(normalized))
+                .OrderByDescending(x => x.Id).Take(15)
+                .Select(x => new WorkItemSearchResult { Id = x.Id,
+                    RepairInstructions = x.RepairInstructions == null ? "" :
+                        x.RepairInstructions.Length > 240 ? x.RepairInstructions.Substring(0, 240) : x.RepairInstructions })
+                .ToListAsync(cancellationToken);
+        }
+
         public ServiceResult<WorkItem> AddOrUpdateWorkItemForQuote(CreateWorkItemRequest request, int garageBusinessId, string userName)        {
             // Description-only updates derive their customer from storage, not submitted replacements.
             int? customer = request?.CustomerId;
