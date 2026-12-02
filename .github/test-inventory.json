@@ -2005,6 +2005,24 @@
         "methodName": "TestMethod1",
         "cases": 1,
         "sourceFile": "GarageSaas.UnitTests/UnitTest1.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Services.WorkItemSearchTests",
+        "methodName": "SearchScopesRelationshipsAndLimitsResults",
+        "cases": 1,
+        "sourceFile": "GarageSaas.UnitTests/Services/WorkItemSearchTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Services.WorkItemSearchTests",
+        "methodName": "ShortSearchDoesNotAccessDatabase",
+        "cases": 4,
+        "sourceFile": "GarageSaas.UnitTests/Services/WorkItemSearchTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.WorkItemTenantHttpTests",
+        "methodName": "SearchUsesAuthenticatedGarageScope",
+        "cases": 3,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/WorkItemTenantHttpTests.cs"
       }
     ],
     "identity": [

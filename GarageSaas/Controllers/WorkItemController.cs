@@ -1,4 +1,4 @@
-﻿using GarageSaas.Services.Interfaces;
+using GarageSaas.Services.Interfaces;
 using GarageSaas.Services.Models;
 
 using Microsoft.AspNetCore.Authorization;
@@ -176,6 +176,15 @@ namespace GarageSaas.Controllers
 
                 data = result.Data
             });
+        }
+
+        [HttpGet]
+        public async System.Threading.Tasks.Task<IActionResult> SearchAvailableWorkItems(string term, int? vehicleId,
+            System.Threading.CancellationToken cancellationToken)
+        {
+            var user = _currentGarageUserService.GetCurrentUser();
+            var items = await _workItemService.SearchAvailableWorkItemsAsync(term, user.GarageBusinessId, vehicleId, cancellationToken);
+            return Json(new { status = "Success", data = items });
         }
 
         [HttpGet]

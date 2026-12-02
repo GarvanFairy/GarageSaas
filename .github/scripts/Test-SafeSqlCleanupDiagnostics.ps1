@@ -391,3 +391,5 @@ Case 'step-duplicate-property' {$json=(New-StepRecord|ConvertTo-Json -Depth 12 -
 Case 'step-never-passes-failed-test' {$r=Export-Fixture (Marker (New-StepRecord));$blocked=$false;try{& $gate -Path $r.path -Suite sql -ExpectedCount 1|Out-Null}catch{$blocked=$true};Assert-Check $blocked}
 if($badSteps.Count -ne 31 -or $executed.Count-$stepStart -ne 64){throw "Step security inventory incomplete: $($executed.Count-$stepStart)"}
 Write-Output 'PASS: 64 seeding/cleanup-open security regressions; original 192 cases preserved (256 total). Synthetic fixtures only.'
+
+& (Join-Path $PSScriptRoot 'Test-WorkQuoteInventory.ps1')

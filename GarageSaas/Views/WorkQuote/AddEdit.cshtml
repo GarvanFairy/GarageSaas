@@ -195,26 +195,42 @@
         <div class="card-body">
             <h5 class="mb-3">Quote details</h5>
 
-            <div class="row g-3">
-                <div class="col-12 col-md-4">
-                    <label class="form-label">Quote date</label>
+            <div class="row">
+                <div class="col-12 col-md-4 mb-4">
+                    <label for="txtWorkQuoteDate" class="form-label">Quote date</label>
                     <input type="date" id="txtWorkQuoteDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
                 </div>
+            </div>
 
-                <div class="col-12 col-md-8">
-                    <label class="form-label">Work request</label>
-                    <input type="text" id="txtWorkRequest" class="form-control" />
-                </div>
+            <div class="row">
+                <section class="col-12 col-lg-10 col-xl-8" aria-labelledby="workDetailsHeading">
+                    <h2 id="workDetailsHeading" class="h5 mb-2">Work Details</h2>
+                    <p class="small text-muted mb-3">Record the customer's request, vehicle observations and any additional quote notes.</p>
 
-                <div class="col-12">
-                    <label class="form-label">Vehicle problem</label>
-                    <textarea id="txtVehicleProblem" class="form-control" rows="2"></textarea>
-                </div>
+                    <div class="mb-4">
+                        <label for="txtWorkRequest" class="form-label">Work Request</label>
+                        <textarea id="txtWorkRequest" class="form-control" rows="3" style="resize: vertical;"
+                                  aria-describedby="workRequestHelp"
+                                  placeholder="e.g. Full service required. Customer reports a knocking noise when braking."></textarea>
+                        <small id="workRequestHelp" class="form-text text-muted">Describe the work requested by the customer, including any reported problems or services required.</small>
+                    </div>
 
-                <div class="col-12">
-                    <label class="form-label">Comment</label>
-                    <textarea id="txtComment" class="form-control" rows="2"></textarea>
-                </div>
+                    <div class="mb-4">
+                        <label for="txtVehicleProblem" class="form-label">Vehicle Comment</label>
+                        <textarea id="txtVehicleProblem" class="form-control" rows="3" style="resize: vertical;"
+                                  aria-describedby="vehicleCommentHelp"
+                                  placeholder="e.g. Front brake pads worn. Small oil leak visible near engine."></textarea>
+                        <small id="vehicleCommentHelp" class="form-text text-muted">Record observations about the vehicle's condition or issues identified during inspection.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="txtComment" class="form-label">Comment</label>
+                        <textarea id="txtComment" class="form-control" rows="3" style="resize: vertical;"
+                                  aria-describedby="quoteCommentHelp"
+                                  placeholder="e.g. Contact customer before carrying out additional repairs."></textarea>
+                        <small id="quoteCommentHelp" class="form-text text-muted">Add any additional notes relating to this quote, such as customer instructions or follow-up information.</small>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -226,9 +242,19 @@
                 <span class="badge bg-secondary" id="selectedWorkItemCount">0 selected</span>
             </div>
 
-            <div id="workItemsContainer" class="row g-3">
+            <label for="workItemSearch">Search Work Items</label>
+            <input id="workItemSearch" type="search" class="form-control" autocomplete="off" maxlength="200"
+                   placeholder="Search Work Items by name, code or description..."
+                   role="combobox" aria-autocomplete="list" aria-expanded="false"
+                   aria-controls="workItemResults" aria-describedby="workItemSearchHelp" />
+            <small id="workItemSearchHelp" class="form-text text-muted">Enter at least 2 characters to search repair instructions or a work item number.</small>
+            <div id="workItemSearchStatus" class="small text-muted mt-2" role="status" aria-live="polite"></div>
+            <div id="workItemResults" class="list-group mb-3" role="listbox" aria-label="Matching work items"
+                 style="max-height: 20rem; overflow-y: auto;" hidden></div>
+            <h6 class="mt-3">Selected Work Items</h6>
+            <div id="workItemsContainer" class="row">
                 <div class="col-12 text-muted">
-                    @(isEditMode ? "Loading linked work items..." : "Select a vehicle to load work items.")
+                    @(isEditMode ? "Loading linked work items..." : "No work items selected.")
                 </div>
             </div>
         </div>
@@ -319,6 +345,7 @@
 
 
 @section Scripts {
+    <script src="~/js/work-item-picker.js" asp-append-version="true"></script>
     <script src="~/js/quote-suggestions.js" asp-append-version="true"></script>
     <script>
         const workQuoteId = parseInt($("#workQuoteId").val() || "0", 10);
@@ -815,10 +842,12 @@
         function clearWorkItems() {
             $("#workItemsContainer").html(`
                 <div class="col-12 text-muted">
-                    Select a vehicle to load available work items.
+                    No work items selected.
                 </div>
             `);
 
+            resetWorkItemSearch();
+            selectedWorkItems = new Map();
             selectedWorkItemIds = [];
             $("#selectedWorkItemCount").text("0 selected");
         }
@@ -961,8 +990,8 @@
 
                     recalculateTotals();
 
-                    selectedWorkItemIds =
-            (quote.workItemIds || []).map(Number);
+                    selectedWorkItems = new Map((quote.workItems || quote.WorkItems || []).map(item => [Number(item.id ?? item.Id), item]));
+                    selectedWorkItemIds = (quote.workItemIds || quote.WorkItemIds || []).map(Number);
 
                     loadVehiclesForCustomer(
                         customerId,
@@ -976,177 +1005,6 @@
                         "Failed to load quote."
                     );
                 });
-        }
-
-        function loadWorkItems(selectedIds) {
-
-            selectedIds = (selectedIds || []).map(Number);
-
-            const workQuoteId =
-                parseInt($("#workQuoteId").val() || "0", 10);
-
-            const checkedIds = (selectedIds || [])
-                .map(function (id) {
-                    return parseInt(id, 10);
-                })
-                .filter(function (id) {
-                    return !Number.isNaN(id);
-                });
-
-            $("#workItemsContainer").html(`
-                <div class="col-12 text-muted">
-                    Loading available work items...
-                </div>
-            `);
-
-            $.getJSON(
-                isEditMode ? "/WorkItem/GetAvailableForQuote" : "/WorkItem/GetByVehicle",
-                { vehicleId: Number($("#ddlVehicle").val()), workQuoteId: workQuoteId }
-            )
-                .done(function (response) {
-                    if (response.status !== "Success") {
-                        $("#workItemsContainer").html(`
-                            <div class="col-12">
-                                <div class="alert alert-danger mb-0">
-                                    ${response.message ||
-                                      "Failed to load available work items."}
-                                </div>
-                            </div>
-                        `);
-
-                        updateSelectedCount();
-                        return;
-                    }
-
-                    const items =
-                        response.data ||
-                        response.Data ||
-                        [];
-
-                    if (!items || items.length === 0) {
-                        $("#workItemsContainer").html(`
-                            <div class="col-12">
-                                <div class="alert alert-warning mb-0">
-                                    No available work items found.
-                                </div>
-                            </div>
-                        `);
-
-                        updateSelectedCount();
-                        return;
-                    }
-
-        let html = "";
-
-        items.forEach(function (item) {
-            const id = parseInt(item.id ?? item.Id, 10);
-
-            const repairInstructions =
-                item.repairInstructions ??
-                item.RepairInstructions ??
-                "";
-
-            const isChecked = checkedIds.includes(id);
-
-            html += `
-                <div class="col-12 col-md-6">
-                    <div class="card h-100 border ${isChecked ? "border-primary" : ""}">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div class="form-check">
-                                    <input
-                                        class="form-check-input work-item-check"
-                                        type="checkbox"
-                                        id="workItem_${id}"
-                                        value="${id}"
-                                        ${isChecked ? "checked" : ""}>
-
-                                    <label
-                                        class="form-check-label fw-semibold"
-                                        for="workItem_${id}">
-                                        Work item #${id}
-                                    </label>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-secondary edit-work-item"
-                                    data-work-item-id="${id}"
-                                    data-repair-instructions="${escapeHtmlAttribute(repairInstructions)}">
-                                    <i class="bi bi-pencil"></i> Edit
-                                </button>
-                            </div>
-
-                            <div class="text-muted small mt-2 work-item-description">
-                                ${escapeHtml(
-                                    repairInstructions ||
-                                    "No repair instructions entered."
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>`;
-        });
-
-        $("#workItemsContainer").html(html);
-
-                $(".work-item-check").on("change", function () {
-            selectedWorkItemIds = $(".work-item-check:checked")
-                .map(function () {
-                    return parseInt(this.value, 10);
-                })
-                .get();
-
-            const card = $(this).closest(".card");
-
-            card.toggleClass(
-                "border-primary",
-                this.checked
-            );
-
-            updateSelectedCount();
-        });
-
-                    updateSelectedCount();
-                })
-                .fail(function () {
-                    $("#workItemsContainer").html(`
-                        <div class="col-12">
-                            <div class="alert alert-danger mb-0">
-                                Failed to load available work items.
-                            </div>
-                        </div>
-                    `);
-
-                    updateSelectedCount();
-                });
-
-                selectedWorkItemIds = [...selectedIds];
-        }
-
-
-                function escapeHtml(value) {
-            return $("<div>")
-                .text(value || "")
-                .html();
-        }
-
-
-
-        function getSelectedWorkItemIds() {
-            return $(".work-item-check:checked")
-                .map(function () {
-                    return parseInt($(this).val(), 10);
-                })
-                .get()
-                .filter(function (id) {
-                    return !Number.isNaN(id);
-                });
-        }
-
-        function updateSelectedCount() {
-            const count = getSelectedWorkItemIds().length;
-            $("#selectedWorkItemCount").text(`${count} selected`);
         }
 
         function moneyValue(selector) {
@@ -1329,6 +1187,7 @@
                     $("#txtNewRepairInstructions").val("");
                     $("#workItemModalStatus").empty();
 
+                    selectedWorkItems.set(Number(savedWorkItemId), { id: Number(savedWorkItemId), repairInstructions });
                     loadWorkItems(selectedWorkItemIds);
                 })
                 .fail(function (xhr) {

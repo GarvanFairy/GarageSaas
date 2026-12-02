@@ -10,6 +10,7 @@ namespace GarageSaas.Services.Interfaces
         ServiceResult<List<WorkItem>> GetWorkItemsForVehicle(int vehicleId, int garageBusinessId);
         ServiceResult<WorkItem> AddOrUpdateWorkItem(WorkItem workItem, int garageBusinessId, string userName);
         ServiceResult<List<WorkItem>> GetAvailableWorkItemsForQuote(int garageBusinessId);
+        System.Threading.Tasks.Task<List<WorkItemSearchResult>> SearchAvailableWorkItemsAsync(string term, int garageBusinessId, int? vehicleId, System.Threading.CancellationToken cancellationToken);
         ServiceResult<WorkItem> AddOrUpdateWorkItemForQuote(CreateWorkItemRequest request, int garageBusinessId, string userName);
     }
 }
