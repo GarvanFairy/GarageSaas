@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "approvalId": "3d848e17e5ec0037774ec4105eea37fb",
+  "repository": "GarvanFairy/GarageSaas",
+  "commit": "53e510141e3062aa5187b3b901af936adb7a613e",
+  "controllerCommit": "53e510141e3062aa5187b3b901af936adb7a613e",
+  "prepareRun": "46968713655",
+  "prepareAttempt": "1",
+  "deploymentRunNumber": "21",
+  "artifactId": "15655880279",
+  "artifactName": "staging-release-53e510141e3062aa5187b3b901af936adb7a613e-46968713655",
+  "artifactDigest": "sha256:a2ae3238617a732096537af597b8d92bf057b66a489dfbe4ed56401be0f20335",
+  "zipSha256": "e75b01944425ff327c5f0e62687846de3658606d6a1bbeb502f41734a53be400",
+  "target": "/subscriptions/d49b2f61-156a-489f-ba4c-acba574d30a0/resourceGroups/GarageSaasResourceGroup/providers/Microsoft.Web/sites/garagesaas-stg-d49b2f61-weu",
+  "expiresAt": "2026-12-16T00:00:00Z"
+}
