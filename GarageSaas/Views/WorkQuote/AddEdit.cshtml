@@ -5,6 +5,7 @@
 @{
     var workQuoteId = Convert.ToInt32(ViewData["WorkQuoteId"] ?? 0);
     var isEditMode = workQuoteId > 0;
+    var vehicleContext = ViewData["VehicleContext"] as VehicleQuoteContext;
 
     ViewData["Title"] = isEditMode ? "Edit Work Quote" : "Create Work Quote";
 
@@ -20,11 +21,14 @@
             <div class="text-muted small">
                 @(isEditMode
                     ? "Edit quote details and manage linked work items."
+                    : vehicleContext != null ? "Create a quote for this customer and vehicle."
                     : "Create a quote by selecting a customer, vehicle and work items.")
             </div>
         </div>
 
-        <a asp-controller="WorkQuote" asp-action="Index" class="btn btn-light">
+        <a asp-controller="@(vehicleContext != null ? "WorkItem" : "WorkQuote")"
+           asp-action="@(vehicleContext != null ? "ForVehicle" : "Index")"
+           asp-route-vehicleId="@vehicleContext?.VehicleId" class="btn btn-light">
             <i class="bi bi-arrow-left me-1"></i> Back
         </a>
     </div>
@@ -38,6 +42,8 @@
         <p class="small text-muted">PDFs use saved details. Save any changes before downloading or sending.</p>
     }
     <input type="hidden" id="workQuoteId" value="@workQuoteId" />
+    <input type="hidden" id="sourceVehicleId" value="@vehicleContext?.VehicleId" />
+    <input type="hidden" id="vehicleContextToken" value="@vehicleContext?.Token" />
 
     <div id="statusArea"></div>
 
@@ -45,14 +51,29 @@
         <div class="card-body">
             <h5 class="mb-3">Customer and vehicle</h5>
 
+            @if (vehicleContext != null)
+            {
+                <input type="hidden" id="ddlCustomer" value="@vehicleContext.CustomerId" />
+                <input type="hidden" id="ddlVehicle" value="@vehicleContext.VehicleId" />
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Customer/Owner</dt>
+                    <dd class="col-sm-9 text-break" id="txtCustomerDisplay">@vehicleContext.CustomerName</dd>
+                    <dt class="col-sm-3">Vehicle registration</dt>
+                    <dd class="col-sm-9"><span class="registration-plate">@vehicleContext.Registration</span></dd>
+                    <dt class="col-sm-3">Make and model</dt>
+                    <dd class="col-sm-9 text-break" id="txtVehicleDisplay">@(string.IsNullOrWhiteSpace(vehicleContext.MakeAndModel) ? "Not recorded" : vehicleContext.MakeAndModel)</dd>
+                </dl>
+            }
+            else
+            {
             <div class="row g-3">
                 <div class="col-12 col-md-6">
                     <label class="form-label">Customer</label>
 
-                    @if (isEditMode)
+                    @if (isEditMode || vehicleContext != null)
                     {
-                        <input type="text" id="txtCustomerDisplay" class="form-control" readonly />
-                        <input type="hidden" id="ddlCustomer" />
+                        <input type="text" id="txtCustomerDisplay" class="form-control" value="@vehicleContext?.CustomerName" aria-label="Customer/Owner" readonly />
+                        <input type="hidden" id="ddlCustomer" value="@vehicleContext?.CustomerId" />
                     }
                     else
                     {
@@ -72,10 +93,10 @@
                 <div class="col-12 col-md-6">
                     <label class="form-label">Vehicle</label>
 
-                    @if (isEditMode)
+                    @if (isEditMode || vehicleContext != null)
                     {
-                        <input type="text" id="txtVehicleDisplay" class="form-control" readonly />
-                        <input type="hidden" id="ddlVehicle" />
+                        <input type="text" id="txtVehicleDisplay" class="form-control" value="@vehicleContext?.VehicleDescription" aria-label="Vehicle registration, make and model" readonly />
+                        <input type="hidden" id="ddlVehicle" value="@vehicleContext?.VehicleId" />
                     }
                     else
                     {
@@ -94,21 +115,29 @@
                     }
                 </div>
             </div>
+            }
         </div>
     </div>
 
+    @if (vehicleContext != null && !vehicleContext.CustomerId.HasValue)
+    {
+        <p class="alert alert-info">Assign a customer to this vehicle before creating a quote.</p>
+    }
+    @if (!isEditMode && vehicleContext == null)
+    {
     <button type="button"
             id="btnClearCustomerVehicle"
             class="btn btn-outline-secondary">
         Clear selection
     </button>
+    }
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="mb-0">Work Items</h5>
 
         <button type="button"
                 class="btn btn-outline-primary"
-                id="btnAddWorkItem">
+                id="btnAddWorkItem" disabled="@(vehicleContext != null && !vehicleContext.CustomerId.HasValue)">
             Add Work Item
         </button>
     </div>
@@ -309,11 +338,14 @@
     </div>
 
     <div class="d-flex gap-2">
-        <button type="button" id="btnSaveQuote" class="btn btn-primary" onclick="saveWorkQuote();">
+        <button type="button" id="btnSaveQuote" class="btn btn-primary" onclick="saveWorkQuote();"
+                disabled="@(vehicleContext != null && !vehicleContext.CustomerId.HasValue)">
             <i class="bi bi-check-lg me-1"></i> Save Quote
         </button>
 
-        <a asp-controller="WorkQuote" asp-action="Index" class="btn btn-light">Cancel</a>
+        <a asp-controller="@(vehicleContext != null ? "WorkItem" : "WorkQuote")"
+           asp-action="@(vehicleContext != null ? "ForVehicle" : "Index")"
+           asp-route-vehicleId="@vehicleContext?.VehicleId" class="btn btn-light">Cancel</a>
 
         <div id="invoiceActions" style="display:none;">
 
@@ -350,6 +382,7 @@
     <script>
         const workQuoteId = parseInt($("#workQuoteId").val() || "0", 10);
         const isEditMode = workQuoteId > 0;
+        const isVehicleContext = Number($("#sourceVehicleId").val() || "0") > 0;
         const vatRate = 0.235;
         let selectedWorkItemIds = [];
 
@@ -512,6 +545,7 @@
 
 
                 $("#btnClearCustomerVehicle").on("click", function () {
+            if (isEditMode || isVehicleContext) return;
             changingCustomerOrVehicle = true;
             $("#ddlCustomer").val("");
             $("#ddlVehicle").val("");
@@ -618,7 +652,7 @@
             selectedWorkItemIds
         ) {
             const vehicleDropdown = $("#ddlVehicle");
-            if (isEditMode) {
+            if (isEditMode || isVehicleContext) {
                 vehicleDropdown.val(selectedVehicleId);
                 loadWorkItems(selectedWorkItemIds || []);
                 return;
@@ -880,6 +914,8 @@
 
             if (isEditMode) {
                 loadExistingQuote(workQuoteId);
+            } else if (isVehicleContext) {
+                loadWorkItems([]);
             }
         });
 
@@ -1068,7 +1104,8 @@
             $("#btnSaveQuote").prop("disabled", true);
 
             $.ajax({
-                url: "/WorkQuote/AddWorkQuote",
+                url: "/WorkQuote/AddWorkQuote" + (isVehicleContext ? "?sourceVehicleId=" + Number($("#sourceVehicleId").val()) : ""),
+                headers: isVehicleContext ? { "X-Vehicle-Quote-Context": $("#vehicleContextToken").val() } : {},
                 type: "POST",
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
@@ -1081,7 +1118,9 @@
             $("#workItemModal").modal("hide");
 
                 if (response.status === "Success") {
-                    window.location = "/WorkQuote/Index";
+                    window.location = isVehicleContext
+                        ? "/WorkItem/ForVehicle?vehicleId=" + Number($("#sourceVehicleId").val())
+                        : "/WorkQuote/Index";
                 } else {
                     showStatus("danger", response.message || "Save failed.");
                 }

@@ -1,4 +1,4 @@
-using GarageSaas.Services.Interfaces;
+﻿using GarageSaas.Services.Interfaces;
 using GarageSaas.Services.Models;
 
 using Microsoft.AspNetCore.Authorization;
@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 using SignupAPI.Models;
+using GarageSaas.Services;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace GarageSaas.Controllers
 {
@@ -38,18 +41,24 @@ namespace GarageSaas.Controllers
         [HttpGet]
         public IActionResult ForVehicle(int vehicleId,
             [FromServices] GarageSaas.Services.VehicleServiceHistoryService history,
-            [FromServices] IVehicleInvoiceService invoices)
+            [FromServices] SignupContext context)
         {
             var user = _currentGarageUserService.GetCurrentUser();
             var result = history.Get(vehicleId, user.GarageBusinessId);
             if (!result.Success) return NotFound();
-            ViewData["Customers"] = invoices.GetCustomersForGarageBusiness(user.GarageBusinessId);
+            var validOwner = TryGetOwner(context, result.Data.Vehicle, user.GarageBusinessId, out var owner);
+            ViewData["OwnerName"] = !validOwner ? "Owner information unavailable" :
+                result.Data.Vehicle.GarageOwned == true ? "Garage owned" :
+                owner == null ? "No customer assigned" :
+                string.Join(" ", new[] { owner.GarageCustomerForename, owner.GarageCustomerSurname }
+                    .Where(x => !string.IsNullOrWhiteSpace(x)));
             return View(result.Data);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Save(int vehicleId, int? customerId, int id, string repairInstructions)
+        public IActionResult Save(int vehicleId, int? customerId, int id, string repairInstructions,
+            [FromServices] SignupContext context)
         {
             var user = _currentGarageUserService.GetCurrentUser();
             if (string.IsNullOrWhiteSpace(repairInstructions))
@@ -59,6 +68,19 @@ namespace GarageSaas.Controllers
             }
             var item = new WorkItem { Id = id, VehicleId = vehicleId, CustomerId = customerId,
                 RepairInstructions = repairInstructions.Trim() };
+            if (id == 0)
+            {
+                var vehicle = context.CustomerVehicle.AsNoTracking()
+                    .SingleOrDefault(x => x.Id == vehicleId && x.GarageBusinessId == user.GarageBusinessId);
+                if (vehicle == null) return NotFound();
+                if (!TryGetOwner(context, vehicle, user.GarageBusinessId, out var owner))
+                {
+                    TempData["Error"] = OwnershipIntegrity.Invalid;
+                    return RedirectToAction(nameof(ForVehicle), new { vehicleId });
+                }
+                // A submitted customer ID is never authoritative on this vehicle-specific screen.
+                item.CustomerId = owner?.Id;
+            }
             if (id > 0)
             {
                 var stored = _workItemService.GetWorkItem(id, user.GarageBusinessId);
@@ -68,6 +90,17 @@ namespace GarageSaas.Controllers
             var result = _workItemService.AddOrUpdateWorkItem(item, user.GarageBusinessId, user.EmailAddress ?? User.Identity?.Name ?? string.Empty);
             TempData[result.Success ? "Success" : "Error"] = result.Success ? "Work item saved." : result.ErrorMessage;
             return RedirectToAction(nameof(ForVehicle), new { vehicleId });
+        }
+
+        private static bool TryGetOwner(SignupContext context, CustomerVehicle vehicle, int garageId,
+            out GarageBusinessCustomer owner)
+        {
+            owner = null;
+            if (!OwnershipIntegrity.Valid(context, vehicle, garageId, out var links)) return false;
+            if (links.Count == 1)
+                owner = context.GarageBusinessCustomer.AsNoTracking()
+                    .SingleOrDefault(x => x.Id == links[0].GarageBusinessCustomerId && x.GarageBusinessId == garageId);
+            return true;
         }
 
         [HttpGet]

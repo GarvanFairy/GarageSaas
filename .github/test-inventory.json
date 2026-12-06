@@ -2023,6 +2023,72 @@
         "methodName": "SearchUsesAuthenticatedGarageScope",
         "cases": 3,
         "sourceFile": "GarageSaas.UnitTests/Controllers/WorkItemTenantHttpTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.WorkItemForVehicleTests",
+        "methodName": "VehicleDisplaysItsStoredOwner",
+        "cases": 4,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/WorkItemForVehicleTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.WorkItemForVehicleTests",
+        "methodName": "CreateIgnoresSubmittedCustomerAndDoesNotChangeOwnership",
+        "cases": 5,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/WorkItemForVehicleTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.WorkItemForVehicleTests",
+        "methodName": "ForeignVehicleAndInvalidOwnerCannotCreateWork",
+        "cases": 1,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/WorkItemForVehicleTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.WorkItemForVehicleTests",
+        "methodName": "DescriptionEditPreservesHistoricalCustomer",
+        "cases": 1,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/WorkItemForVehicleTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.VehicleQuoteContextTests",
+        "methodName": "FromVehicleLoadsItsOwnCustomerAndDescription",
+        "cases": 2,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/VehicleQuoteContextTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.VehicleQuoteContextTests",
+        "methodName": "ForeignOrMissingVehiclesAreNotExposed",
+        "cases": 3,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/VehicleQuoteContextTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.VehicleQuoteContextTests",
+        "methodName": "UnassignedVehiclesDoNotDefaultToAnUnrelatedCustomer",
+        "cases": 2,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/VehicleQuoteContextTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.VehicleQuoteContextTests",
+        "methodName": "InvalidContextNeverReachesQuoteSave",
+        "cases": 11,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/VehicleQuoteContextTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.VehicleQuoteContextTests",
+        "methodName": "ContextSaveUsesExistingQuoteOperationWithoutChangingOwnership",
+        "cases": 1,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/VehicleQuoteContextTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.VehicleQuoteContextTests",
+        "methodName": "ExistingQuoteIgnoresIncomingVehicleContextAndGenericCreateKeepsSelectors",
+        "cases": 1,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/VehicleQuoteContextTests.cs"
+      },
+      {
+        "className": "GarageSaas.UnitTests.Controllers.VehicleQuoteContextTests",
+        "methodName": "ContextCreationPersistsQuoteAndItems",
+        "cases": 1,
+        "sourceFile": "GarageSaas.UnitTests/Controllers/VehicleQuoteContextTests.cs"
       }
     ],
     "identity": [

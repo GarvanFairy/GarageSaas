@@ -6,7 +6,7 @@ const source = fs.readFileSync(path.join(__dirname, '../../GarageSaas/Views/Work
 const code = source.match(/<script>([\s\S]*?)<\/script>/)[1];
 const picker = fs.readFileSync(path.join(__dirname, '../../GarageSaas/wwwroot/js/work-item-picker.js'), 'utf8');
 
-function screen(id) {
+function screen(id, sourceVehicleId = 0) {
     const fields = new Map(), handlers = new Map(), requests = [];
     function $(selector) {
         if (typeof selector === 'function') return;
@@ -30,7 +30,13 @@ function screen(id) {
         const request = { url, data }; requests.push(request);
         const chain = { done(callback) { request.complete = callback; return chain; }, fail() { return chain; } }; return chain;
     };
+    $.ajax = options => {
+        requests.push(options);
+        const chain = { done(callback) { options.complete = callback; return chain; }, fail() { return chain; }, always() { return chain; } };
+        return chain;
+    };
     $('#workQuoteId').val(String(id));
+    $('#sourceVehicleId').val(String(sourceVehicleId));
     const timers = new Map(); let timerId = 0;
     const context = vm.createContext({ $, document: {}, console, window: {},
         setTimeout(callback) { timers.set(++timerId, callback); return timerId; }, clearTimeout(id) { timers.delete(id); } });
@@ -90,3 +96,23 @@ create.run('workItemResults = [{ id: 15 }]'); key({ key: 'Escape' });
 assert.equal(create.run('workItemResults.length'), 0);
 assert.equal(create.requests.length, 2, 'Selection and removal issue no writes');
 console.log('Autocomplete checks passed: no preload, minimum length, debounce, vehicle scoping, stale responses, keyboard selection/Escape, escaping, deduplication and pending removal.');
+
+const vehicleQuote = screen(0, 100);
+vehicleQuote.$('#vehicleContextToken').val('protected-context');
+vehicleQuote.$('#ddlCustomer').val('10'); vehicleQuote.$('#ddlVehicle').val('100');
+vehicleQuote.run('loadVehiclesForCustomer(10, 100, []); selectedWorkItemIds = [7, 8]');
+assert.equal(vehicleQuote.requests.length, 0, 'Vehicle context does not reload dropdowns');
+vehicleQuote.handlers.get('#btnClearCustomerVehicle:click')[0]();
+assert.equal(vehicleQuote.$('#ddlCustomer').val(), '10');
+assert.equal(vehicleQuote.$('#ddlVehicle').val(), 100);
+vehicleQuote.run('saveWorkQuote()');
+assert.equal(vehicleQuote.requests[0].url, '/WorkQuote/AddWorkQuote?sourceVehicleId=100');
+const contextPayload = JSON.parse(vehicleQuote.requests[0].data);
+assert.equal(contextPayload.CustomerId, 10); assert.equal(contextPayload.VehicleId, 100);
+assert.deepEqual(contextPayload.WorkItemIds, [7, 8]);
+console.log('Vehicle quote context checks passed: fixed selection, no dropdown reload, preserved IDs and work-item save contract.');
+
+assert.equal(vehicleQuote.requests[0].headers['X-Vehicle-Quote-Context'], 'protected-context');
+vehicleQuote.requests[0].complete({ status: 'Success' });
+assert.equal(vehicleQuote.context.window.location, '/WorkItem/ForVehicle?vehicleId=100');
+assert.equal((source.match(/asp-action="@\(vehicleContext != null \? "ForVehicle" : "Index"\)"/g) || []).length, 2, 'Back and Cancel retain vehicle context');
