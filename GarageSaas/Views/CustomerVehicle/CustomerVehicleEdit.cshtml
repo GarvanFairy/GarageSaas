@@ -94,7 +94,7 @@
                             }
                         </select>
 
-                        <div class="form-check form-switch owner-toggle mt-3">
+                        <div class="form-check owner-toggle mt-2">
                             <input class="form-check-input" type="checkbox" id="chkNewCustomer">
                             <label class="form-check-label" for="chkNewCustomer">
                                 Add new customer instead
@@ -145,7 +145,7 @@
                     </div>
                 </div>
 
-                <div class="row vehicle-form-row">
+                <div class="row vehicle-form-row vehicle-specification-row">
                     <div class="col-12 col-md-6">
                         <label class="form-label" for="ddlVehicleMake">Make</label>
                         <select class="form-control form-select" id="ddlVehicleMake">
@@ -175,8 +175,9 @@
                             }
                         </select>
                     </div>
-
-                    <div class="col-12 col-md-6">
+                </div>
+                <div class="row vehicle-form-row vehicle-specification-row">
+                    <div class="col-12 col-md-4">
                         <label class="form-label" for="ddlVehicleYears">Year</label>
                         <select class="form-control form-select" id="ddlVehicleYears">
                             <option value="">-- Select year --</option>
@@ -190,7 +191,7 @@
                         </select>
                     </div>
 
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-4">
                         <label class="form-label" for="ddlFuelType">Fuel type</label>
                         <select class="form-control form-select" id="ddlFuelType">
                             <option value="">-- Select fuel --</option>
@@ -204,7 +205,7 @@
                         </select>
                     </div>
 
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-md-4">
                         <label class="form-label" for="ddlTransmission">Transmission</label>
                         <select class="form-control form-select" id="ddlTransmission">
                             <option value="">-- Select transmission type --</option>
@@ -218,7 +219,9 @@
                         </select>
                     </div>
 
-                    <div class="col-12 col-md-6">
+                </div>
+                <div class="row vehicle-form-row vehicle-mileage-row">
+                    <div class="col-12 col-sm-6">
                         <label class="form-label" for="ddlMileage">Mileage (KM)</label>
                         <select class="form-control form-select" id="ddlMileage">
                             <option value="">-- Select mileage --</option>
@@ -231,20 +234,7 @@
                             }
                         </select>
                     </div>
-                </div>
-            </div>
-
-            <div class="form-section">
-                <div class="section-heading">
-                    <span><i class="bi bi-calendar-check"></i></span>
-                    <div>
-                        <h3>Dates and renewals</h3>
-                        <p>Track mileage capture, NCT due date, and tax renewal.</p>
-                    </div>
-                </div>
-
-                <div class="row vehicle-form-row">
-                    <div class="col-12 col-md-6">
+                    <div class="col-12 col-sm-6">
                         <label class="form-label" for="txtDate">Mileage date</label>
                         <input type="text"
                                id="txtDate"
@@ -254,7 +244,16 @@
                     </div>
 
                 </div>
+            </div>
 
+            <div class="form-section">
+                <div class="section-heading">
+                    <span><i class="bi bi-calendar-check"></i></span>
+                    <div>
+                        <h3>Dates and renewals</h3>
+                        <p>Track NCT due date and tax renewal.</p>
+                    </div>
+                </div>
                 <div class="row vehicle-form-row">
                     <div class="col-12 col-md-6">
                         <label class="form-label" for="ddlNCTMonth">NCT due</label>
