@@ -1716,14 +1716,19 @@ label.form-label {
 }
 
 .vehicle-edit-page .owner-toggle {
-    display: flex;
+    display: inline-flex;
+    width: fit-content;
     max-width: 100%;
     align-items: flex-start;
     gap: .5rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    padding: .5rem .65rem;
+    border: 1px solid #b8c9e6;
+    border-radius: .5rem;
+    background: #f3f6fc;
 }
+
+.vehicle-edit-page .owner-toggle:focus-within { border-color: var(--app-primary); }
+.vehicle-edit-page .vehicle-owner-icon { vertical-align: -.2em; }
 
 .vehicle-edit-page .owner-toggle .form-check-input {
     position: static;
@@ -1739,6 +1744,7 @@ label.form-label {
     overflow: visible;
     text-overflow: clip;
     line-height: 1.4;
+    font-weight: 600;
 }
 
 .vehicle-edit-page .vehicle-specification-row { max-width: 760px; }
@@ -1752,6 +1758,17 @@ label.form-label {
 /* Bound the address column, not the inputs: existing validation and lengths remain intact. */
 .customer-edit-form .customer-address-lines { max-width: 530px; }
 .customer-edit-form .customer-address-lines > .col-12 + .col-12 { margin-top: .75rem; }
+.customer-edit-form .customer-name-row { max-width: 630px; }
+.customer-edit-form .customer-phone-row { max-width: 530px; }
+.customer-edit-form .customer-email-row { max-width: 430px; }
+.customer-edit-form .customer-postcode-column { max-width: 210px; }
+.customer-edit-form .customer-name-row > [class*="col-"],
+.customer-edit-form .customer-phone-row > [class*="col-"] { min-width: 0; }
+
+@media (max-width: 767.98px) {
+    .customer-edit-form .customer-name-row > .col-12 + .col-12,
+    .customer-edit-form .customer-phone-row > .col-12 + .col-12 { margin-top: .75rem; }
+}
 
 .vehicle-edit-page .split-select {
     grid-template-columns: minmax(0, 1fr);
@@ -1782,7 +1799,11 @@ label.form-label {
     .vehicle-edit-page #txtDate { max-width: 100%; }
     .vehicle-edit-page .vehicle-specification-row,
     .vehicle-edit-page .vehicle-mileage-row,
-    .customer-edit-form .customer-address-lines { max-width: none; }
+    .customer-edit-form .customer-address-lines,
+    .customer-edit-form .customer-name-row,
+    .customer-edit-form .customer-phone-row,
+    .customer-edit-form .customer-email-row,
+    .customer-edit-form .customer-postcode-column { max-width: none; }
 }
 
 @media (min-width: 1400px) {

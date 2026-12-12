@@ -83,7 +83,7 @@
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label class="form-label" for="ddlVehicleOwner">Owner</label>
+                        <label class="form-label" for="ddlVehicleOwner"><svg class="vehicle-owner-icon" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM2 14a6 6 0 0 1 12 0h-1a5 5 0 0 0-10 0H2z"/></svg> Owner</label>
                         <select class="form-control form-select" id="ddlVehicleOwner">
                             <option value="">-- Select owner --</option>
                             @foreach (var owner in Model.GarageVehicleOwnerList ?? Enumerable.Empty<SelectListItem>())
