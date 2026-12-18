@@ -1712,18 +1712,62 @@ label.form-label {
 }
 
 .vehicle-edit-page .customer-registration-plate {
-    max-width: none;
+    max-width: 210px;
 }
 
 .vehicle-edit-page .owner-toggle {
+    display: inline-flex;
+    width: fit-content;
     max-width: 100%;
     align-items: flex-start;
+    gap: .5rem;
+    padding: .5rem .65rem;
+    border: 1px solid #b8c9e6;
+    border-radius: .5rem;
+    background: #f3f6fc;
 }
+
+.vehicle-edit-page .owner-toggle:focus-within { border-color: var(--app-primary); }
+.vehicle-edit-page .vehicle-owner-icon { vertical-align: -.2em; }
 
 .vehicle-edit-page .owner-toggle .form-check-input {
     position: static;
     flex: 0 0 auto;
     margin: .2rem 0 0;
+}
+
+.vehicle-edit-page .owner-toggle .form-check-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.4;
+    font-weight: 600;
+}
+
+.vehicle-edit-page .vehicle-specification-row { max-width: 760px; }
+.vehicle-edit-page .vehicle-specification-row > [class*="col-"],
+.vehicle-edit-page .vehicle-mileage-row > [class*="col-"] { min-width: 0; }
+.vehicle-edit-page .vehicle-specification-row .form-label,
+.vehicle-edit-page .vehicle-mileage-row .form-label { display: block; min-height: 1.4rem; }
+.vehicle-edit-page .vehicle-mileage-row { max-width: 440px; }
+.vehicle-edit-page #txtDate { max-width: 190px; }
+
+/* Bound the address column, not the inputs: existing validation and lengths remain intact. */
+.customer-edit-form .customer-address-lines { max-width: 530px; }
+.customer-edit-form .customer-address-lines > .col-12 + .col-12 { margin-top: .75rem; }
+.customer-edit-form .customer-name-row { max-width: 630px; }
+.customer-edit-form .customer-phone-row { max-width: 530px; }
+.customer-edit-form .customer-email-row { max-width: 430px; }
+.customer-edit-form .customer-postcode-column { max-width: 210px; }
+.customer-edit-form .customer-name-row > [class*="col-"],
+.customer-edit-form .customer-phone-row > [class*="col-"] { min-width: 0; }
+
+@media (max-width: 767.98px) {
+    .customer-edit-form .customer-name-row > .col-12 + .col-12,
+    .customer-edit-form .customer-phone-row > .col-12 + .col-12 { margin-top: .75rem; }
 }
 
 .vehicle-edit-page .split-select {
@@ -1740,10 +1784,6 @@ label.form-label {
 }
 
 @media (min-width: 768px) {
-    .vehicle-edit-page .customer-registration-plate {
-        max-width: 18rem;
-    }
-
     .vehicle-edit-page .edit-vehicle-side,
     .vehicle-edit-page .split-select {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1752,6 +1792,18 @@ label.form-label {
     .vehicle-edit-page .save-panel {
         grid-column: 1 / -1;
     }
+}
+
+@media (max-width: 575.98px) {
+    .vehicle-edit-page .customer-registration-plate,
+    .vehicle-edit-page #txtDate { max-width: 100%; }
+    .vehicle-edit-page .vehicle-specification-row,
+    .vehicle-edit-page .vehicle-mileage-row,
+    .customer-edit-form .customer-address-lines,
+    .customer-edit-form .customer-name-row,
+    .customer-edit-form .customer-phone-row,
+    .customer-edit-form .customer-email-row,
+    .customer-edit-form .customer-postcode-column { max-width: none; }
 }
 
 @media (min-width: 1400px) {
