@@ -370,7 +370,7 @@ Use Microsoft Entra bearer authentication with the supported Kudu ZIP deployment
 
 `POST https://garagesaas-stg-d49b2f61-weu.scm.azurewebsites.net/api/zipdeploy?isAsync=true`
 
-The body is the original ZIP. Azure login remains the existing pinned OIDC action. The wrapper requires the official Azure CLI 2.92.0 Windows distribution for **read-only account/token commands only**. It never executes `az webapp deploy`; its logging-configuration side effects are avoided entirely. The historical command-plan helpers remain for regression compatibility and are never executed. Ordinary artifact-security CI exercises the exact CLI version preflight without signing in or publishing.
+The body is the original ZIP. Azure login remains the existing pinned OIDC action. The wrapper requires the official Azure CLI 2.94.1 Windows distribution for **read-only account/token commands only**. It never executes `az webapp deploy`; its logging-configuration side effects are avoided entirely. The historical command-plan helpers remain for regression compatibility and are never executed. Ordinary artifact-security CI exercises the exact CLI version preflight without signing in or publishing.
 
 Run [42316234202, attempt 1](https://github.com/GarvanFairy/GarageSaas/actions/runs/42316234202/attempts/1) (Staging run number 7) used [runner image 20261103.298](https://github.com/actions/runner-images/blob/win25-vs2026/20261103.298/images/windows/Windows2025-VS2026-Readme.md), which lists CLI 2.92.0. The controller accepted only 2.91.0, so the installed version was incompatible with the check. The historical receipt hides the individual path, process and output results; it cannot prove which predicate fired. The updated preflight emits a fixed failure reason without echoing paths, raw stdout/stderr or tokens, and still rejects any version other than the reviewed pin.
 
@@ -460,3 +460,75 @@ PowerShell parsing, CI YAML parsing and the real staging-workflow guard passed.
 Local passes are not proof of hosted reliability. Updated branch/PR hosted checks
 must still pass before merge review; approved master CI must subsequently pass all
 223 cases. No earlier failed hosted run is reclassified or rerun by this exception.
+
+## Azure CLI 2.94.1 compatibility review
+
+PR #50 CI run 49041775298 failed closed at DeploymentCliPreflight with
+UnexpectedVersion: its windows-2025-vs2026 image 20261207.335.1 supplied 2.94.0,
+while the controller accepted only 2.93.0. The reviewed replacement is exactly
+2.94.1, listed by [image 20261213.340.1](https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md).
+This is not a version range, automatic update policy or approval to deploy.
+
+Review compared 182 core/profile/App Service tree entries in the official
+[2.93.0](https://github.com/Azure/azure-cli/tree/azure-cli-2.93.0) and
+[2.94.1](https://github.com/Azure/azure-cli/tree/azure-cli-2.94.1) tags. Account/token
+command registrations, profile and MSAL authentication implementations, deployment
+arguments, logging and telemetry implementations retain their blob identities.
+The App Service implementation change is confined to managed-instance RDP clipboard
+handling, not webapp deployment. Core changes update the version, generated command
+metadata and empty REQUESTS_CA_BUNDLE handling; related TLS tests also changed.
+Ignoring an empty CA-bundle value does not disable certificate verification. Our
+child process removes that variable and the existing verification/logging overrides.
+
+The [Windows manifest](https://github.com/Azure/azure-cli/blob/azure-cli-2.94.1/src/azure-cli/requirements.py3.windows.txt)
+pins cryptography 50.0.2, pyOpenSSL 26.4.0, urllib3 2.8.0 and OAuthLib 4.0.1.
+MSAL 1.39.0, MSAL extensions 1.3.1, requests 2.33.0 and azure-core 1.39.0 are unchanged.
+The [release notes](https://learn.microsoft.com/en-us/cli/azure/release-notes-azure-cli)
+also identify these dependency security updates and retention of Windows x64 packages.
+
+- [CVE-2026-69249](https://github.com/pyca/cryptography/security/advisories/GHSA-jwv3-5hgf-82ww)
+  affects cryptography PolicyBuilder chain construction. The advisory lists
+  affected versions <=48.0.0 and patched versions >=49.0.0; 50.0.2 is explicitly
+  in the patched range. The 2.93.0 manifest's 48.0.1 falls between those published
+  bounds, so this review does not label it vulnerable based on those bounds alone.
+  No direct PolicyBuilder call was found in the checked
+  CLI profile/identity/MSAL credential code. That is not proof of transitive
+  non-exploitability; the update selects a version explicitly identified as patched.
+- [CVE-2026-97687](https://github.com/advisories/GHSA-8988-9cw3-xx77) concerns independent
+  HTTPS-proxy/target TLS configuration in urllib3 before 2.8.0. CLI token acquisition
+  uses MSAL/requests and may inherit proxy configuration, so proxy-related exposure
+  is not assumed impossible. The manifest now pins the fixed 2.8.0 release.
+- The checked account/token path uses MSAL, not OAuthLib-based login flows. The
+  existing JSON fields (including expires_on), TSV version query and command
+  arguments are unchanged. No live sign-in or token acquisition was performed.
+
+Publishing continues through the unchanged .NET Kudu HTTP client: proxy use and
+redirects are disabled, certificate revocation checks remain enabled and no custom
+certificate-acceptance callback is added. Neither Python library implements that
+HTTP transport. The historical webapp deploy command plan remains unexecuted.
+The fixed official Python executable path, -IBm isolation, time/output bounds,
+sanitized failures, target/account/token checks, exact ZIP/hash verification,
+provenance, one-use approval and run-number/history safeguards are unchanged.
+
+Regression expectations accept only 2.94.1 and explicitly reject 2.93.0, 2.94.0,
+2.94.2, 2.95.0 and 3.0.0, alongside the retained malformed/process-failure cases.
+The original 86 execution/status cases remain, with four additional version
+refusals and one child-environment sanitization case (91 total). Hosted CI must
+still validate the installed distribution and the complete artifact-security job.
+Offline tests/source review do not establish live Azure deployment acceptance.
+
+Local validation passed: execution/status 91; prerequisites 121 (5 positive,
+116 negative); SCM authentication 32; history reconciliation 100; controlled
+publishing/acceptance 169; promotion 56 without a package and 67 with the fixture;
+readiness quarantine 39; artifact mutations 37 plus baseline and six exact
+native-format/hash checks; controller boundary 20; reusable release 99; and
+hardening 160. Artifact/hardening checks used the existing local fixture for
+38110bcba0a9ecc2387aac504304ba3beb613551, not a newly approved release.
+
+The actual local preflight rejected installed CLI 2.91.0 as UnexpectedVersion.
+Its initial sandboxed subprocess attempt returned ProcessFailure; the read-only
+check outside the sandbox reached the version gate. No security control was
+bypassed and no sign-in, token acquisition or publishing was performed. An
+additional invocation of Test-StagingReleaseHealth.ps1 failed its live read-only
+liveness probe; it is separate from the passing offline regression suites and
+is not deployment acceptance evidence. It was not retried.
