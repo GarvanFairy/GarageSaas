@@ -1,3 +1,26 @@
+/* Work Quote picker widths; keep suggestions within the search column. */
+.workquote-addedit-page .workquote-item-search,
+.workquote-addedit-page .workquote-selected-items {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Contain Bootstrap row gutters within the selected-items column. */
+.workquote-addedit-page .workquote-selected-items > .row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.workquote-addedit-page .workquote-selected-items > .row > .col-12 {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+@media (min-width: 768px) {
+    .workquote-addedit-page .workquote-item-search { max-width: 420px; }
+    .workquote-addedit-page .workquote-selected-items { max-width: 760px; }
+}
+
 html {
     font-size: 14px;
 }

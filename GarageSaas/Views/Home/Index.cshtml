@@ -147,43 +147,12 @@
             </div>
         </div>
 
-        <div class="workspace-panel">
-            <div class="panel-heading">
-                <div>
-                    <p class="eyebrow mb-1">Shortcuts</p>
-                    <h2>Account tools</h2>
-                </div>
+        @if (!Model.HasGarageContext)
+        {
+            <div class="context-warning">
+                <i class="bi bi-exclamation-circle"></i>
+                Sign in to load your garage workspace.
             </div>
-
-            <div class="quick-actions">
-                <a class="btn btn-light"
-                   asp-controller="Admin"
-                   asp-action="Index">
-                    <i class="bi bi-shield-check me-2"></i>Admin
-                </a>
-                <a class="btn btn-light" href="@Url.RouteUrl("OIDCMetadata")" target="_blank" rel="noreferrer">
-                    <i class="bi bi-braces me-2"></i>OIDC metadata
-                </a>
-                <a class="btn btn-light" href="@Url.RouteUrl("JWKS")" target="_blank" rel="noreferrer">
-                    <i class="bi bi-key me-2"></i>JWKS
-                </a>
-
-                    <a class="btn btn-light"
-                       asp-controller="GarageTeam"
-                       asp-action="Index">
-                        <i class="bi bi-people me-2"></i>Manage team
-                    </a>
-            </div>
-
-
-
-            @if (!Model.HasGarageContext)
-            {
-                <div class="context-warning mt-3">
-                    <i class="bi bi-exclamation-circle"></i>
-                    Sign in to load your garage workspace.
-                </div>
-            }
-        </div>
+        }
     </aside>
 </section>
