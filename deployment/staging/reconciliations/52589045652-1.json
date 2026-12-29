@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "run": "52589045652",
+  "attempt": "1",
+  "controllerCommit": "698f403a18b623d86b7249b3656f5a7b96a59fe7",
+  "workflowId": "398773184",
+  "workflowPath": ".github/workflows/staging-cd.yml",
+  "repository": "GarvanFairy/GarageSaas",
+  "conclusion": "failure",
+  "jobsSha256": "b227cadbaab2164c6dbbbda887ab24eefeeb81da1852fc1681c079ea8b485562",
+  "outcome": "NoPublication",
+  "approvalId": "f26b5aa3c483870f42bbdfc1fd05fb4d",
+  "applicationCommit": "3b3fb1bbfd53cbb03258224ac788cfaad6a7f11c",
+  "prepareRun": "50407068823",
+  "prepareAttempt": "1",
+  "artifactId": "17275652224",
+  "zipSha256": "44897ac4d6898499d782b27ee3aa45b247fd4b753c7d89061a9c0c26da53f877",
+  "target": "/subscriptions/d49b2f61-156a-489f-ba4c-acba574d30a0/resourceGroups/GarageSaasResourceGroup/providers/Microsoft.Web/sites/garagesaas-stg-d49b2f61-weu",
+  "kuduDeploymentId": "None",
+  "evidence": "ReviewedJobAndStepInventory"
+}
